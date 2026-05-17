@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>资产管家</title>
+    <meta name="theme-color" content="#004f54" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-icon">
+            <span></span><span></span><span></span>
+          </div>
+          <div>
+            <strong>资产管家</strong>
+            <small>个人资产总览</small>
+          </div>
+        </div>
+
+        <nav class="nav" aria-label="主导航">
+          <button class="nav-item active" data-nav="overview">
+            <svg viewBox="0 0 24 24"><path d="M4 13h6V4H4z"/><path d="M14 20h6V4h-6z"/><path d="M4 20h6v-3H4z"/></svg>
+            总览
+          </button>
+          <button class="nav-item" data-nav="details">
+            <svg viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/></svg>
+            资产明细
+          </button>
+          <button class="nav-item" data-nav="rates">
+            <svg viewBox="0 0 24 24"><path d="M4 18 10 8l4 5 6-9"/><path d="M4 20h16"/></svg>
+            汇率走势
+          </button>
+          <button class="nav-item" data-nav="accounts">
+            <svg viewBox="0 0 24 24"><path d="M3 10h18"/><path d="M5 10v8"/><path d="M9 10v8"/><path d="M15 10v8"/><path d="M19 10v8"/><path d="M4 18h16"/><path d="m12 3 9 5H3z"/></svg>
+            账户管理
+          </button>
+        </nav>
+
+        <section class="sync-card">
+          <span>数据更新时间</span>
+          <strong id="sidebarUpdated">等待更新</strong>
+          <button id="refreshRatesSide">刷新汇率</button>
+        </section>
+      </aside>
+
+      <main class="main">
+        <section class="auth-card" id="authCard">
+          <div>
+            <strong>云同步</strong>
+            <p id="authStatus">未配置</p>
+          </div>
+          <form id="loginForm" class="auth-form">
+            <input id="loginEmail" type="email" autocomplete="email" placeholder="邮箱" />
+            <input id="loginPassword" type="password" autocomplete="current-password" placeholder="密码" />
+            <div class="auth-actions">
+              <button type="submit">登录</button>
+              <button type="button" id="signupButton">注册</button>
+            </div>
+          </form>
+          <div class="auth-actions logged-actions">
+            <button type="button" id="importLocalButton">导入本机数据</button>
+            <button type="button" id="exportJsonButton">导出JSON</button>
+            <button type="button" id="importJsonButton">导入JSON</button>
+            <button type="button" id="logoutButton">退出</button>
+          </div>
+          <input id="importJsonFile" type="file" accept="application/json,.json" hidden />
+        </section>
+
+        <header class="hero">
+          <div>
+            <div class="hero-title">
+              <h1>总资产</h1>
+              <svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </div>
+            <div class="net-worth" id="netWorth">¥0</div>
+            <p id="assetDelta">按最新汇率折合人民币</p>
+          </div>
+
+          <section class="rates-card" aria-label="实时汇率">
+            <div class="rates-head">
+              <strong>实时汇率</strong>
+              <span id="rateStatus">正在更新</span>
+              <button class="icon-button" id="refreshRates" title="刷新汇率" aria-label="刷新汇率">
+                <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/></svg>
+              </button>
+            </div>
+            <div class="rate-grid" id="rateGrid"></div>
+          </section>
+        </header>
+
+        <section class="currency-grid" id="currencyGrid" aria-label="币种资产"></section>
+
+        <section class="content-grid">
+          <div class="panel table-panel">
+            <div class="panel-head">
+              <div class="tabs" id="currencyTabs">
+                <button class="tab active" data-currency="ALL">全部资产</button>
+                <button class="tab" data-currency="CNY">人民币</button>
+                <button class="tab" data-currency="HKD">港币</button>
+                <button class="tab" data-currency="USD">美元</button>
+                <button class="tab" data-currency="SGD">新加坡元</button>
+              </div>
+              <div class="filters">
+                <label>
+                  类型
+                  <select id="typeFilter">
+                    <option value="ALL">全部类型</option>
+                    <option value="wallet">支付账户</option>
+                    <option value="bank">银行账户</option>
+                    <option value="stock">股票账户</option>
+                  </select>
+                </label>
+                <label>
+                  排序
+                  <select id="sortBy">
+                    <option value="value">折合人民币</option>
+                    <option value="currency">币种</option>
+                    <option value="name">账户名称</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+            <div class="table-scroll" aria-label="资产明细表，可横向滚动查看操作列">
+              <div class="asset-table" id="assetTable"></div>
+            </div>
+            <div class="scroll-hint">表格可左右滚动查看完整列</div>
+          </div>
+
+          <aside class="right-rail">
+            <section class="editor panel">
+              <div class="editor-head">
+                <h2 id="formTitle">添加资产</h2>
+                <button class="icon-button" id="newAsset" title="新建资产" aria-label="新建资产">
+                  <svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                </button>
+              </div>
+
+              <form id="assetForm">
+                <input id="assetId" type="hidden" />
+                <div class="field">
+                  <label for="assetName">账户名称</label>
+                  <input id="assetName" required maxlength="32" placeholder="例如 招商银行储蓄卡" />
+                </div>
+                <div class="field">
+                  <label for="assetGroup">资产类别</label>
+                  <select id="assetGroup"></select>
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label for="currency">币种</label>
+                    <select id="currency">
+                      <option value="CNY">人民币 CNY</option>
+                      <option value="HKD">港币 HKD</option>
+                      <option value="USD">美元 USD</option>
+                      <option value="SGD">新加坡元 SGD</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="assetType">账户类型</label>
+                    <select id="assetType">
+                      <option value="wallet">支付账户</option>
+                      <option value="bank">银行账户</option>
+                      <option value="stock">股票账户</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field amount-field">
+                  <label for="amount">资产金额</label>
+                  <input id="amount" required type="number" min="0" step="0.01" placeholder="0.00" />
+                  <span id="amountCurrency">CNY</span>
+                </div>
+                <div class="field">
+                  <label for="note">备注</label>
+                  <textarea id="note" rows="4" maxlength="180" placeholder="可填写银行卡尾号、券商账户、用途等"></textarea>
+                </div>
+                <div class="switch-row">
+                  <label>
+                    <input id="included" type="checkbox" checked />
+                    计入总资产
+                  </label>
+                  <label>
+                    <input id="visible" type="checkbox" checked />
+                    在总览显示
+                  </label>
+                </div>
+                <div class="form-actions">
+                  <button type="button" class="ghost danger" id="deleteAsset">删除</button>
+                  <button type="submit" class="primary">保存</button>
+                </div>
+              </form>
+            </section>
+
+            <section class="panel allocation">
+              <h2>资产折合人民币占比</h2>
+              <div class="donut" id="donut"><span id="donutTotal">¥0</span></div>
+              <div class="legend" id="legend"></div>
+            </section>
+          </aside>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./supabase-config.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

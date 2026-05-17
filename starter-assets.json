@@ -1,0 +1,17 @@
+{
+  "app": "asset-manager",
+  "version": 1,
+  "assets": [
+    { "id": "asset-starter-alipay", "name": "支付宝", "group": "cny-wallet", "currency": "CNY", "type": "wallet", "amount": 128450.3, "note": "余额宝与账户余额", "included": true, "visible": true },
+    { "id": "asset-starter-wechat", "name": "微信", "group": "cny-wallet", "currency": "CNY", "type": "wallet", "amount": 86230.16, "note": "零钱通与零钱", "included": true, "visible": true },
+    { "id": "asset-starter-cmb", "name": "招商银行储蓄卡", "group": "cny-bank", "currency": "CNY", "type": "bank", "amount": 456230.5, "note": "工资卡", "included": true, "visible": true },
+    { "id": "asset-starter-boc", "name": "中国银行储蓄卡", "group": "cny-bank", "currency": "CNY", "type": "bank", "amount": 325440.8, "note": "备用金", "included": true, "visible": true },
+    { "id": "asset-starter-ccb", "name": "建设银行储蓄卡", "group": "cny-bank", "currency": "CNY", "type": "bank", "amount": 249208.96, "note": "定期与活期", "included": true, "visible": true },
+    { "id": "asset-starter-hkboc", "name": "中国银行港币账户", "group": "hkd-bank", "currency": "HKD", "type": "bank", "amount": 187230.4, "note": "港币现金账户", "included": true, "visible": true },
+    { "id": "asset-starter-futu", "name": "富途港股", "group": "hkd-stock", "currency": "HKD", "type": "stock", "amount": 500000, "note": "港股持仓市值", "included": true, "visible": true },
+    { "id": "asset-starter-usbank", "name": "美国银行账户", "group": "usd-bank", "currency": "USD", "type": "bank", "amount": 25320.5, "note": "美元现金", "included": true, "visible": true },
+    { "id": "asset-starter-ibkr", "name": "IBKR 美股", "group": "usd-stock", "currency": "USD", "type": "stock", "amount": 60000, "note": "美股持仓市值", "included": true, "visible": true },
+    { "id": "asset-starter-dbs", "name": "DBS Multiplier", "group": "sgd-bank", "currency": "SGD", "type": "bank", "amount": 12300.2, "note": "新加坡工资账户", "included": true, "visible": true },
+    { "id": "asset-starter-ocbc", "name": "OCBC 360", "group": "sgd-bank", "currency": "SGD", "type": "bank", "amount": 6550.1, "note": "新加坡储蓄账户", "included": true, "visible": true }
+  ]
+}
